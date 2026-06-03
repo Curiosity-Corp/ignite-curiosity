@@ -1,0 +1,10 @@
+{
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "registration:e2e": "node registration-e2e.mjs"
+  },
+  "dependencies": {
+    "playwright": "^1.53.0"
+  }
+}
