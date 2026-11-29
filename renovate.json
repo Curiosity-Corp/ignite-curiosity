@@ -1,0 +1,12 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": [
+    "local>FocusApiary/dot-github:renovate-default"
+  ],
+  "lockFileMaintenance": {
+    "description": "Shard k runs at 06:15 America/New_York (11:15 UTC); the preset's 'before 5am on monday' window (UTC) never opens for it.",
+    "schedule": [
+      "on monday"
+    ]
+  }
+}
