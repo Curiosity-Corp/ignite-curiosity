@@ -8,6 +8,6 @@
     "test:production": "node production-e2e.mjs -- npx playwright test --reporter=list,json,html"
   },
   "devDependencies": {
-    "@playwright/test": "1.64.1"
+    "@playwright/test": "1.65.2"
   }
 }

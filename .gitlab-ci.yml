@@ -26,7 +26,7 @@ sms-brand-guard:
 # The note, screenshots and Playwright report are artifacts. Read-only: no form is submitted.
 e2e:production:
   stage: e2e
-  image: mcr.microsoft.com/playwright:v1.64.1-noble
+  image: mcr.microsoft.com/playwright:v1.65.2-noble
   needs: []
   interruptible: false
   rules:
@@ -58,7 +58,7 @@ e2e:production:
 # beyond npm ci). The smoke runs only in PRODUCTION_E2E pipelines (e2e:production).
 e2e:list:
   stage: e2e
-  image: mcr.microsoft.com/playwright:v1.64.1-noble
+  image: mcr.microsoft.com/playwright:v1.65.2-noble
   needs: []
   rules:
     - if: '$PRODUCTION_E2E == "true"'
