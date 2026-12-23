@@ -11,6 +11,12 @@ The workflow posts no text to a Teams chat (CEO order of 2026-12-23, #29). The C
 chat gets one approval card per sign-up, updated in place after the answer. A repeat registration
 writes its own CRM lead record like any other, so the fact stays there.
 
+A person is recognised by the registered mail address, never by name (#32). Exactly one account with
+that mail and the same name is a returning person. A namesake gets an own account and username. An
+unclear match ends the run as Failed (`AccountMatchUnclear`, `UsernameHolderUnknown`) before any
+account, group or mail is touched. The tests are in FocusApiary/infrastructure
+`logicapps/estate/tests/test_focuspass_accounts.py`.
+
 Its SMS send is still the Twilio connector action `Send_Text_Message_(SMS)`; production sends
 through SignalWire from FocusApiary/infrastructure (`logicapps/estate`), where Twilio was retired.
 
