@@ -1793,14 +1793,6 @@
             ]
           },
           {
-            "not": {
-              "equals": [
-                "@triggerFormDataValue('onboardingID')",
-                "<REDACTED:shared-form-secret>"
-              ]
-            }
-          },
-          {
             "equals": [
               "@body('Curiosity_Coaches_Approval')['submitActionId']",
               "Approve"
