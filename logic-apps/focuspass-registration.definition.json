@@ -610,7 +610,7 @@
         "Add_User_to_AI_Usage": {
           "inputs": {
             "body": {
-              "API Keys": "not-provisioned",
+              "API Keys": "<REDACTED:literal-secret>",
               "Banksy": "0",
               "Cat Prompt": "0",
               "Cat Response": "0",
@@ -950,7 +950,7 @@
             }
           },
           "runAfter": {
-            "Post_Announcement_to_Curiosity_Coaches": [
+            "Get_Abdul": [
               "Succeeded"
             ]
           },
@@ -974,27 +974,6 @@
           },
           "runAfter": {
             "Delay_for_15_Minutes": [
-              "Succeeded"
-            ]
-          },
-          "type": "ApiConnection"
-        },
-        "Post_Announcement_to_Curiosity_Coaches": {
-          "inputs": {
-            "body": {
-              "messageBody": "<p class=\"editor-paragraph\">Hey @{body('Get_Maha')?['atMention']} and @{body('Get_Abdul')?['atMention']} - we have a new Dreamer! @{coalesce(body('Create_User')?['displayName'], variables('Display Name'))} is interested in the @{variables('Time')} @{variables('Interest')} Program. Go ahead and get @{coalesce(body('Create_User')?['displayName'], variables('Display Name'))} started on their Dream Quest. Invite them to start studying the <a href=\"https://training.reveltek.com\" class=\"editor-link\">RevelTek Training Manual</a> or Dream Hub Training and make sure they attend Learning Sessions.</p><br><p class=\"editor-paragraph\">@{body('Curiosity_Coaches_Approval')?['submitActionId']} by <a href=\"mailto:@{body('Curiosity_Coaches_Approval')?['responder']?['email']}\" class=\"editor-link\">@{body('Curiosity_Coaches_Approval')?['responder']?['displayName']}</a> at @{formatDateTime(body('Curiosity_Coaches_Approval')?['responseTime'], 'MMM dd h:mma')}.</p>",
-              "recipient": "19:9e248cb69a3346be9d375737754fd4b2@thread.v2"
-            },
-            "host": {
-              "connection": {
-                "name": "@parameters('$connections')['teams']['connectionId']"
-              }
-            },
-            "method": "post",
-            "path": "/beta/teams/conversation/message/poster/@{encodeURIComponent('User')}/location/@{encodeURIComponent('Group chat')}"
-          },
-          "runAfter": {
-            "Get_Abdul": [
               "Succeeded"
             ]
           },
@@ -1384,9 +1363,10 @@
               "Succeeded",
               "Skipped"
             ],
-            "Notify_User_Already_Exists": [
+            "Set_Azure_ID_From_Existing": [
               "Succeeded",
-              "Skipped"
+              "Skipped",
+              "Failed"
             ]
           },
           "type": "ApiConnection"
@@ -1414,27 +1394,6 @@
             ]
           },
           "type": "SetVariable"
-        },
-        "Notify_User_Already_Exists": {
-          "inputs": {
-            "body": {
-              "messageBody": "<p class=\"editor-paragraph\">Re-registration detected: @{variables('Display Name')} (@{variables('Azure Email')}) already exists in Microsoft Entra (ID @{body('Check_User_Exists')?['id']}). Skipped creating a duplicate user and continued onboarding with the existing account. No action needed unless these details look wrong.</p>",
-              "recipient": "19:9e248cb69a3346be9d375737754fd4b2@thread.v2"
-            },
-            "host": {
-              "connection": {
-                "name": "@parameters('$connections')['teams']['connectionId']"
-              }
-            },
-            "method": "post",
-            "path": "/beta/teams/conversation/message/poster/@{encodeURIComponent('User')}/location/@{encodeURIComponent('Group chat')}"
-          },
-          "runAfter": {
-            "Set_Azure_ID_From_Existing": [
-              "Succeeded"
-            ]
-          },
-          "type": "ApiConnection"
         }
       },
       "else": {
@@ -1459,7 +1418,7 @@
             "not": {
               "equals": [
                 "@triggerFormDataValue('onboardingID')",
-                "684798798asdfoawserh3w45pasdou8yvbasdbsadlasdfuiywsefrbaesw"
+                "<REDACTED:shared-form-secret>"
               ]
             }
           },
