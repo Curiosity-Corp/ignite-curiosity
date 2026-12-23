@@ -1,6 +1,16 @@
 # Logic Apps
 
-`focuspass-registration.definition.json` is a snapshot of the FocusPass registration workflow.
+`focuspass-registration.definition.json` is a snapshot of the live workflow
+`FocusPass/FocusPass-Registration`. Nothing deploys it: changing this file changes nothing live.
+The deployed, drift-checked copy is in FocusApiary/infrastructure
+`logicapps/estate/workflows/FocusPass/`. Its CI applies only the actions named in `managedActions`
+and `removedActions` there, so make a live change in that repo first and mirror it here. Secrets
+are redacted here too.
+
+The workflow posts no text to a Teams chat (CEO order of 2026-12-23, #29). The Curiosity Coaches
+chat gets one approval card per sign-up, updated in place after the answer. A repeat registration
+writes its own CRM lead record like any other, so the fact stays there.
+
 Its SMS send is still the Twilio connector action `Send_Text_Message_(SMS)`; production sends
 through SignalWire from FocusApiary/infrastructure (`logicapps/estate`), where Twilio was retired.
 
