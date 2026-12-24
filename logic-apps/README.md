@@ -9,13 +9,16 @@ are redacted here too.
 
 The workflow posts no text to a Teams chat (CEO order of 2026-12-23, #29). The Curiosity Coaches
 chat gets one approval card per sign-up, updated in place after the answer. A repeat registration
-writes its own CRM lead record like any other, so the fact stays there.
+writes its own CRM lead record like any other, so the fact stays there. Nothing announces a new person:
+the "New Dreamer" card, which put a name, introduction and skills in a group chat, is gone too (#29).
 
 A person is recognised by the registered mail address, never by name (#32). Exactly one account with
 that mail and the same name is a returning person. A namesake gets an own account and username. An
 unclear match ends the run as Failed (`AccountMatchUnclear`, `UsernameHolderUnknown`) before any
-account, group or mail is touched. The tests are in FocusApiary/infrastructure
-`logicapps/estate/tests/test_focuspass_accounts.py`.
+account, group or mail is touched. Directly before either stop, one row goes to the Azure table
+`registrationstops`, from which Nuuz tells the coach who approved with one card (#33). The row holds
+nothing about the registrant, and the run stops the same way when the row fails. The tests are in FocusApiary/infrastructure
+`logicapps/estate/tests/test_focuspass_accounts.py` and `test_focuspass_stop_notice.py`.
 
 Its SMS send is still the Twilio connector action `Send_Text_Message_(SMS)`; production sends
 through SignalWire from FocusApiary/infrastructure (`logicapps/estate`), where Twilio was retired.
