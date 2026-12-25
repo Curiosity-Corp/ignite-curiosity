@@ -1,0 +1,8 @@
+# Waivers for the secret-scan job (#36). The default rules stay on; keep every entry as narrow as this one.
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Reading a CI variable is not a secret (generic-api-key, e2e/production-e2e.mjs)"
+regexTarget = "line"
+regexes = ['''const api = env\.CI_API_V4_URL \|\|''']

@@ -7,7 +7,9 @@ Owner: Curiosity Corp (cmd-curiosity). Open merge requests here; the GitHub TaoL
 
 ## Build, test, ship
 - No build step and no deploy job. Default branch is `master`, not `main`.
-- `.gitlab-ci.yml` is inline (no launch-sequence include). Jobs:
+- `.gitlab-ci.yml` is inline except two launch-sequence job files (`jobs/sast.yml`, `jobs/dependency-scan.yml`), pinned to a release tag. Jobs:
+  - `secret-scan` and `dependency-scan` (validate): MRs and default branch, both blocking. gitleaks reads the working tree (waivers in `.gitleaks.toml`); Trivy includes npm development packages. A hit in a secret: rotate it, do not waive it.
+  - `security-scans-config` (validate): `ci/test_security_scans.py` keeps the two scans able to fail.
   - `sms-brand-guard` (validate): MRs and default branch. Runs `python3 -I logic-apps/sms-guard/signalwire_sms.py check logic-apps/focuspass-registration.definition.json` and the unittest suite in `logic-apps/sms-guard/tests`.
   - `e2e:list` (MR touching `e2e/**` or the CI file): `npx playwright test --list`.
   - `e2e:production`: only with `PRODUCTION_E2E=true`, on the three master schedules (08:10, 14:10, 20:10 UTC). Read-only smoke of https://ignitecuriosity.org.

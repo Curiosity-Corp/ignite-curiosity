@@ -2,6 +2,55 @@
 # "Focus Hive" signature guard, and the guard must pass the contract vectors.
 stages: [validate, e2e]
 
+# Security scans (#36): the shared launch-sequence secret scan (gitleaks, with Semgrep report-only) and
+# dependency audit (Trivy), pinned to a release. Only the two job files are included, not a composition.
+include:
+  - project: DroidOpsInc/launch-sequence
+    ref: v0.18.0
+    file: /jobs/sast.yml
+  - project: DroidOpsInc/launch-sequence
+    ref: v0.18.0
+    file: /jobs/dependency-scan.yml
+
+variables:
+  IMAGE_REGISTRY: harbor.focuscell.org
+
+# Both scans block, on merge requests and the default branch. These replace the templates' own rules,
+# which leave the dependency audit advisory on merge requests.
+.security-rules:
+  rules:
+    - if: '$PRODUCTION_E2E == "true"'
+      when: never
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+
+secret-scan:
+  extends: .sast:scan
+  stage: validate
+  needs: []
+  variables:
+    GITLEAKS_STRICT: "true"
+  rules: !reference [.security-rules, rules]
+
+dependency-scan:
+  extends: .dependency:scan
+  stage: validate
+  needs: []
+  variables:
+    # e2e/package.json has devDependencies only, which Trivy leaves out unless told.
+    TRIVY_INCLUDE_DEV_DEPS: "true"
+  rules: !reference [.security-rules, rules]
+
+security-scans-config:
+  stage: validate
+  image: harbor.focuscell.org/dockerhub-proxy/library/python:3.15-slim
+  needs: []
+  variables:
+    PYTHONDONTWRITEBYTECODE: "1"
+  script:
+    - python3 -I -m unittest discover -s ci -v
+  rules: !reference [.security-rules, rules]
+
 sms-brand-guard:
   stage: validate
   image: harbor.focuscell.org/dockerhub-proxy/library/python:3.15-slim
