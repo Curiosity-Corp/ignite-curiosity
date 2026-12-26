@@ -20,7 +20,8 @@ Owner: Curiosity Corp (cmd-curiosity). Open merge requests here; the GitHub TaoL
 
 ## The published site (`gh-pages`)
 - A site change is a Draft MR into `gh-pages`, never into `master`. Merging it is the deploy: look at the full diff first.
-- Its `.gitlab-ci.yml` lives on that branch and runs on MRs and on the branch: six file checks (`check:*`, scripts in `scripts/`), `secret-scan` (the same launch-sequence job as `master`, blocking, waivers in that branch's `.gitleaks.toml`) and `secret-scan-config` (`ci/test_secret_scan.py`, keeps the scan blocking and the waiver narrow) (#37).
+- Publishing lags the merge, often by 15 minutes or more: `git-mirror-sync` copies the branch to GitHub, then Pages builds it (FocusApiary/infrastructure `docs/git-mirror-sync-coverage.md`). Do not fetch a new `?v=` script address until Pages has built the merge commit (`gh api repos/Curiosity-Corp/ignite-curiosity/pages/builds/latest`): the edge caches the old file under the new address.
+- Its `.gitlab-ci.yml` lives on that branch and runs on MRs and on the branch: seven file checks (`check:*`, scripts in `scripts/`), `secret-scan` (the same launch-sequence job as `master`, blocking, waivers in that branch's `.gitleaks.toml`) and `secret-scan-config` (`ci/test_secret_scan.py`, keeps the scan blocking and the waiver narrow) (#37).
 - The one waiver is the public Power BI embed link in `education.html`. A new hit: fix the page or rotate the secret, do not widen the waiver.
 - Libraries are vendored as plain files (`js/`, `js/vendor/`, `skills/js/`, submodule `assets/tel2`). No lockfile exists, so no dependency audit sees them; the list with versions and advisories is on #37.
 - Everything on the branch is served as a file, `scripts/` and `ci/` included. Put nothing there that must stay private.
