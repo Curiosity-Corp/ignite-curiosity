@@ -6,6 +6,42 @@ workflow:
     - if: $CI_PIPELINE_SOURCE == "merge_request_event"
     - if: $CI_COMMIT_BRANCH == "gh-pages"
 
+# Secret scan (#37): merging here publishes the site, so every change is scanned first. The shared
+# launch-sequence job (gitleaks, with Semgrep report-only), pinned to a release, the same way master
+# does it (#36). It blocks on merge requests and on the branch. Waivers: .gitleaks.toml.
+include:
+  - project: DroidOpsInc/launch-sequence
+    ref: v0.18.0
+    file: /jobs/sast.yml
+
+variables:
+  IMAGE_REGISTRY: harbor.focuscell.org
+
+.security-rules:
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+    - if: '$CI_COMMIT_BRANCH == "gh-pages"'
+
+secret-scan:
+  extends: .sast:scan
+  # This pipeline declares no stages; the template's own stage does not exist here.
+  stage: test
+  needs: []
+  variables:
+    GITLEAKS_STRICT: "true"
+  rules: !reference [.security-rules, rules]
+
+# The scan must stay able to fail a pipeline.
+secret-scan-config:
+  stage: test
+  image: harbor.focuscell.org/dockerhub-proxy/library/python:3.15-slim
+  needs: []
+  variables:
+    PYTHONDONTWRITEBYTECODE: "1"
+  script:
+    - python3 -I -m unittest discover -s ci -v
+  rules: !reference [.security-rules, rules]
+
 check:local-refs:
   image: node:26.7.0-trixie
   variables:

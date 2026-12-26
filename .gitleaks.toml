@@ -1,0 +1,17 @@
+# Waivers for the secret-scan job on the published site (#37). The default rules stay on.
+# Keep every entry as narrow as this one: one rule, one file, one kind of line.
+[extend]
+useDefault = true
+
+# The Power BI "publish to web" embed link in education.html is public by design: every visitor's
+# browser loads it. Its token is base64 that starts like a Grafana key. Any other match of this rule,
+# in this file or elsewhere, still fails the scan.
+[[rules]]
+id = "grafana-api-key"
+
+[[rules.allowlists]]
+description = "Public Power BI embed link (education.html)"
+condition = "AND"
+paths = ['''^education\.html$''']
+regexTarget = "line"
+regexes = ['''https://app\.powerbi\.com/view\?r=eyJ''']
