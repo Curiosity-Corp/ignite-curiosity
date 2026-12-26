@@ -91,6 +91,13 @@ check:forms-post-somewhere:
   script:
     - node scripts/check-forms.mjs
 
+# The email and link checks on the register and contact forms must not hang the visitor's tab on
+# hostile text, and must keep accepting ordinary addresses (Curiosity-Corp/ignite-curiosity#38).
+check:form-validation:
+  image: node:26.7.0-trixie
+  script:
+    - node scripts/check-form-validation.mjs
+
 # Every page in sitemap.xml meets the site standard: its own title, canonical link,
 # sharing tags, schema.org data, one h1, a skip link, alt text, rel=noopener on
 # new-tab links. A new or edited page that misses it fails here; the fix is to run

@@ -7,6 +7,20 @@ validate.validators.optionalFormat = function (value, options) {
     return pattern.test(value) ? null : options.message;
 };
 
+// Our own linear patterns, not validate.js's email and url validators: those have slow regular
+// expressions (CVE-2020-26308, no fixed release) that can hang the tab. A length limit would not
+// help, because the library runs every validator of a field (Curiosity-Corp/ignite-curiosity#38).
+// scripts/check-form-validation.mjs holds these to the library's answers on ordinary values.
+const emailFormat = {
+    pattern: /^[a-z0-9!#$%&'*+\/=?^_`{|}~-]+(?:\.[a-z0-9!#$%&'*+\/=?^_`{|}~-]+)*@(?:[a-z0-9]+(?:-+[a-z0-9]+)*\.)+[a-z0-9]+(?:-+[a-z0-9]+)*$/i,
+    message: "is not a valid email"
+};
+
+const urlFormat = {
+    pattern: /^https?:\/\/(?:[^\s\/?#@]+@)?(?:(?!(?:10|127)(?:\.\d{1,3}){3})(?!(?:169\.254|192\.168)(?:\.\d{1,3}){2})(?!172\.(?:1[6-9]|2\d|3[0-1])(?:\.\d{1,3}){2})(?:[1-9]\d?|1\d\d|2[01]\d|22[0-3])(?:\.(?:1?\d{1,2}|2[0-4]\d|25[0-5])){2}\.(?:[1-9]\d?|1\d\d|2[0-4]\d|25[0-4])|[a-z0-9\u00a1-\uffff]+(?:-+[a-z0-9\u00a1-\uffff]+)*(?:\.[a-z0-9\u00a1-\uffff]+(?:-+[a-z0-9\u00a1-\uffff]+)*)*\.[a-z\u00a1-\uffff]{2,})(?::\d{2,5})?(?:[\/?#]\S*)?$/i,
+    message: "is not a valid url"
+};
+
 //constraints which are applied on the form field
 let constraints = {
     Prefix: {
@@ -48,7 +62,7 @@ let constraints = {
     },
     Email: {
         presence: true,
-        email: true
+        format: emailFormat
     },
     Phone_Number: {
         presence: true,
@@ -107,7 +121,7 @@ let constraints = {
          }
      },
      Resume:{
-         url:true
+         format: urlFormat
      },
      SMILE_Space:{ // Assuming 'SMILE_Space' is the correct name attribute for the SMILE Space™ field.
          presence:true
@@ -372,7 +386,7 @@ function resetForm() {
 // assessment, this key must be revisited together with the server config;
 // until then the classic key is the only one whose tokens can verify.
 var RECAPTCHA_ACTION = 'IgniteCuriosity_Registration';
-var REGISTER_SCRIPT_VERSION = '20261120a';
+var REGISTER_SCRIPT_VERSION = '20261226a';
 
 // Structured submit-path log. Stages: validation-passed, stale-page,
 // recaptcha-unavailable, token-ready, missing-token, posting, post-success,

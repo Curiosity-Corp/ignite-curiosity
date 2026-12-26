@@ -1,3 +1,12 @@
+// Our own linear patterns, not validate.js's email and url validators: those have slow regular
+// expressions (CVE-2020-26308, no fixed release) that can hang the tab. A length limit would not
+// help, because the library runs every validator of a field (Curiosity-Corp/ignite-curiosity#38).
+// scripts/check-form-validation.mjs holds these to the library's answers on ordinary values.
+const emailFormat = {
+    pattern: /^[a-z0-9!#$%&'*+\/=?^_`{|}~-]+(?:\.[a-z0-9!#$%&'*+\/=?^_`{|}~-]+)*@(?:[a-z0-9]+(?:-+[a-z0-9]+)*\.)+[a-z0-9]+(?:-+[a-z0-9]+)*$/i,
+    message: "is not a valid email"
+};
+
 //constraints which are applied on the form field
 let constraints = {
     name: {
@@ -9,7 +18,7 @@ let constraints = {
     },
     email: {
         presence: true,
-        email: true
+        format: emailFormat
     },
     tel: {
         presence: true,
