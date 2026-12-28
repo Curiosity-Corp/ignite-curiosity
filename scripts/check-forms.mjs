@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Fails when register.html or contact.html has no form, or the form posts to an
-// address that is not https or whose host has no DNS record. A page with a
+// address that is not https, is not this site's own form host, or has no DNS record. A page with a
 // notice instead of a form, or a form aimed at a host that does not exist,
 // takes no registrations and no messages (Curiosity-Corp/ignite-curiosity#20).
 import { readFileSync, existsSync } from 'node:fs';
@@ -10,6 +10,9 @@ const FORMS = [
   { page: 'register.html', id: 'registerForm', needs: ['js/custom.register.validate.js', 'js/jquery.validate.js'] },
   { page: 'contact.html', id: 'contactForm', needs: ['js/custom.contact.validate.js'] },
 ];
+
+// Sign-ups and messages go to our own domain only (#20). formfunnel answers behind it.
+const FORM_HOST = 'forms.ignitecuriosity.org';
 
 const errors = [];
 for (const { page, id, needs } of FORMS) {
@@ -34,6 +37,7 @@ for (const { page, id, needs } of FORMS) {
     continue;
   }
   if (url.protocol !== 'https:') errors.push(`${page}: form action ${action} is not https`);
+  if (url.hostname !== FORM_HOST) errors.push(`${page}: form posts to ${url.hostname}, not to this site's own form host ${FORM_HOST}`);
   try {
     await lookup(url.hostname);
   } catch (err) {
@@ -70,4 +74,4 @@ if (errors.length) {
   for (const e of errors) console.error(`ERROR: ${e}`);
   process.exit(1);
 }
-console.log('OK: the register and contact forms post to resolvable https addresses, with one own reCAPTCHA action');
+console.log('OK: the register and contact forms post to our own form host over https, with one own reCAPTCHA action');
