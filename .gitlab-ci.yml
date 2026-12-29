@@ -66,19 +66,21 @@ sms-brand-guard:
     - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
 
 # Production e2e (hypervoid/admiral#123): e2e/production.spec.ts against https://ignitecuriosity.org at desktop and mobile
-# width, after each ship window. Pipeline schedules on this branch set PRODUCTION_E2E=true at 08:10, 14:10
-# and 20:10 UTC (the 07:00, 13:00 and 19:00 windows plus 70 minutes; e2e/ensure-production-e2e-schedules.sh
-# keeps them). A hand run is "Run pipeline" on any branch with PRODUCTION_E2E=true. e2e/production-e2e.mjs
-# checks that the pod reaches the public site (not the Ziti ingress), runs the smoke, and posts pass or
-# fail with the landing page screenshot on Curiosity-Corp/overview#6 when the masked CI variable
-# CURIOSITY_OVERVIEW_NOTE_TOKEN is set (Azure Key Vault omlab-secrets: curiosity-overview-note-token).
-# The note, screenshots and Playwright report are artifacts. Read-only: no form is submitted.
+# width, after each publish: a push to gh-pages starts this pipeline (its live-check job) and the job waits 20
+# minutes, because the mirror to GitHub and the Pages build take about 15. A hand run is "Run pipeline" on any
+# branch with PRODUCTION_E2E=true and does not wait. e2e/production-e2e.mjs checks that the pod reaches the
+# public site (not the Ziti ingress) and runs the smoke; screenshots and the report are artifacts. The hourly
+# MASTER walk (hypervoid/admiral) reads this job, posts the result on Curiosity-Corp/overview#9 and files a red
+# run as the unit's first job. Read-only: no form is submitted.
 e2e:production:
   stage: e2e
   image: mcr.microsoft.com/playwright:v1.66.1-noble
   needs: []
   interruptible: false
   rules:
+    - if: '$PRODUCTION_E2E == "true" && $CI_PIPELINE_SOURCE == "pipeline"'
+      when: delayed
+      start_in: 20 minutes
     - if: '$PRODUCTION_E2E == "true"'
   variables:
     E2E_BASE_URL: https://ignitecuriosity.org
