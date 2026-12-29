@@ -10,6 +10,9 @@ workflow:
 # launch-sequence job (gitleaks, with Semgrep report-only), pinned to a release, the same way master
 # does it (#36). It blocks on merge requests and on the branch. Waivers: .gitleaks.toml.
 include:
+  - project: Curiosity-Corp/ignite-curiosity
+    ref: master
+    file: /e2e/production.gitlab-ci.yml
   - project: DroidOpsInc/launch-sequence
     ref: v0.18.0
     file: /jobs/sast.yml
@@ -108,19 +111,23 @@ check:page-standard:
   script:
     - node scripts/strengthen-pages.mjs --check
 
-# Customer view (hypervoid/admiral#123): a push here publishes the site, so it starts the read-only browser suite
-# on master (e2e:production), which waits for the mirror and the Pages build and then opens the live site. This is an
-# API call with the job's own token because GitLab refuses a `trigger:` job to another branch of the same project
-# (invalid_bridge_trigger). The token goes in on stdin.
-live-check:
+# Customer view (hypervoid/admiral#123): a push here publishes the site, so the read-only browser suite opens the
+# live site 20 minutes later, when the mirror to GitHub and the Pages build are done (about 15). The suite and its
+# job definition live on master, so they are not published. A hand-run pipeline here runs it at once, and so does a
+# merge request that changes this file. The hourly MASTER walk reads the job after each push, posts the result on
+# Curiosity-Corp/overview#9 and files a red run as the unit's first job.
+e2e:production:
+  extends: .e2e-production
   stage: deploy
   needs: []
-  image: node:26.7.0-trixie
-  variables:
-    GIT_STRATEGY: none
   rules:
-    - if: '$CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "gh-pages"'
-  script:
-    - >-
-      printf '%s' "$CI_JOB_TOKEN" | curl -sS --fail-with-body -F 'token=<-' -F ref=master
-      -F 'variables[PRODUCTION_E2E]=true' "$CI_API_V4_URL/projects/$CI_PROJECT_ID/trigger/pipeline"
+    - if: '$CI_COMMIT_BRANCH == "gh-pages" && $CI_PIPELINE_SOURCE == "push"'
+      when: delayed
+      start_in: 20 minutes
+    - if: '$CI_COMMIT_BRANCH == "gh-pages"'
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+      changes:
+        - .gitlab-ci.yml
+  before_script:
+    - git fetch --quiet --depth 1 origin master
+    - git checkout --quiet FETCH_HEAD -- e2e

@@ -24,7 +24,7 @@ class SecretScan(unittest.TestCase):
     def test_template_is_pinned_to_a_release(self):
         include = block("include")
         self.assertIn("/jobs/sast.yml", include)
-        refs = re.findall(r"ref:\s*(\S+)", include)
+        refs = re.findall(r"project: DroidOpsInc/launch-sequence\n\s*ref:\s*(\S+)", include)
         self.assertEqual(len(refs), 1)
         self.assertRegex(refs[0], r"^v\d+\.\d+\.\d+$")
 
@@ -62,12 +62,14 @@ class SecretScan(unittest.TestCase):
 
 
 class LiveCheck(unittest.TestCase):
-    def test_each_publish_starts_the_suite_on_the_live_site(self):
-        job = block("live-check")
-        self.assertIn("""- if: '$CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "gh-pages"'""", job)
-        self.assertIn("-F ref=master\n      -F 'variables[PRODUCTION_E2E]=true'", job)
-        # GitLab refuses a trigger: job to another branch of the same project.
-        self.assertNotIn("\n  trigger:", job)
+    def test_each_publish_is_followed_by_the_suite_on_the_live_site(self):
+        job = block("e2e:production")
+        self.assertIn(
+            """    - if: '$CI_COMMIT_BRANCH == "gh-pages" && $CI_PIPELINE_SOURCE == "push"'\n"""
+            "      when: delayed\n      start_in: 20 minutes\n", job)
+        self.assertIn("  extends: .e2e-production\n", job)
+        self.assertIn("git fetch --quiet --depth 1 origin master\n", job)
+        self.assertNotIn("allow_failure", job)
 
 
 if __name__ == "__main__":
