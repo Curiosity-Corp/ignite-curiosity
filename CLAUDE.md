@@ -14,7 +14,7 @@ Owner: Curiosity Corp (cmd-curiosity). Open merge requests here; the GitHub TaoL
   - `security-scans-config` (validate): `ci/test_security_scans.py` keeps the two scans able to fail.
   - `sms-brand-guard` (validate): MRs and default branch. Runs `python3 -I logic-apps/sms-guard/signalwire_sms.py check logic-apps/focuspass-registration.definition.json` and the unittest suite in `logic-apps/sms-guard/tests`.
   - `e2e:list` (MR touching `e2e/**` or the CI file): `npx playwright test --list`.
-  - `e2e:production`: only with `PRODUCTION_E2E=true`: 20 minutes after each push to `gh-pages` (its `live-check` job starts it), or by hand. Read-only smoke of https://ignitecuriosity.org.
+  - `e2e:production`: on gh-pages 20 minutes after each push; on `master` only by hand with `PRODUCTION_E2E=true`. Defined once, in `e2e/production.gitlab-ci.yml`. Read-only smoke of https://ignitecuriosity.org.
 - Run tests in CI, not locally. The production smoke never runs against a local server (`e2e/README.md`).
 - Ship: Draft MR, green pipeline, merge to `master`. A merge to `master` deploys nothing.
 

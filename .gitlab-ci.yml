@@ -5,6 +5,7 @@ stages: [validate, e2e]
 # Security scans (#36): the shared launch-sequence secret scan (gitleaks, with Semgrep report-only) and
 # dependency audit (Trivy), pinned to a release. Only the two job files are included, not a composition.
 include:
+  - local: e2e/production.gitlab-ci.yml
   - project: DroidOpsInc/launch-sequence
     ref: v0.18.0
     file: /jobs/sast.yml
@@ -65,45 +66,20 @@ sms-brand-guard:
     - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
     - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
 
-# Production e2e (hypervoid/admiral#123): e2e/production.spec.ts against https://ignitecuriosity.org at desktop and mobile
-# width, after each publish: a push to gh-pages starts this pipeline (its live-check job) and the job waits 20
-# minutes, because the mirror to GitHub and the Pages build take about 15. A hand run is "Run pipeline" on any
-# branch with PRODUCTION_E2E=true and does not wait. e2e/production-e2e.mjs checks that the pod reaches the
-# public site (not the Ziti ingress) and runs the smoke; screenshots and the report are artifacts. The hourly
-# MASTER walk (hypervoid/admiral) reads this job, posts the result on Curiosity-Corp/overview#9 and files a red
-# run as the unit's first job. Read-only: no form is submitted.
+# Production e2e by hand: "Run pipeline" on any branch with PRODUCTION_E2E=true, e.g. to try a change to the suite.
+# The run after each publish is the job of the same name on gh-pages, which includes the same file.
 e2e:production:
+  extends: .e2e-production
   stage: e2e
-  image: mcr.microsoft.com/playwright:v1.66.1-noble
   needs: []
-  interruptible: false
   rules:
-    - if: '$PRODUCTION_E2E == "true" && $CI_PIPELINE_SOURCE == "pipeline"'
-      when: delayed
-      start_in: 20 minutes
     - if: '$PRODUCTION_E2E == "true"'
-  variables:
-    E2E_BASE_URL: https://ignitecuriosity.org
-    PRODUCTION_E2E_SITE: ignitecuriosity.org
-    PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: "1"
-    npm_config_cache: "$CI_PROJECT_DIR/.npm"
   cache:
     key:
       files:
         - e2e/package-lock.json
     paths:
       - .npm/
-  script:
-    - cd e2e
-    - npm ci --prefer-offline --no-audit --fund=false
-    - node production-e2e.mjs -- npx playwright test --reporter=list,json,html
-  artifacts:
-    when: always
-    paths:
-      - e2e/production-e2e
-      - e2e/playwright-report
-      - e2e/test-results
-    expire_in: 30 days
 
 # MR check for the production smoke itself: it must compile and list its tests (no browser, no network
 # beyond npm ci). The smoke runs only in PRODUCTION_E2E pipelines (e2e:production).
