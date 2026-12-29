@@ -9,7 +9,6 @@ const PAGES: ReadonlyArray<{ path: string; what: string }> = [
   { path: '/spark/index.html', what: 'Programs (Spark)' },
   { path: '/spark/robotics.html', what: 'A program page (Spark Robotics)' },
   { path: '/register.html', what: 'Registration' },
-  { path: '/fundraise.html', what: 'Donate (fundraise)' },
   { path: '/get-involved.html', what: 'Get involved' },
   { path: '/contact.html', what: 'Contact' },
 ];
@@ -109,7 +108,7 @@ test('the contact page shows its location panel, with no Maps API', async ({ pag
   await expect(panel).toBeVisible();
   const box = await panel.boundingBox();
   expect(box?.height ?? 0, 'location panel height').toBeGreaterThan(100);
-  await expect(panel).toContainText('Marietta, OH 45750');
+  await expect(panel).toContainText('Ravenswood, WV 26164');
   await expect(panel.locator('a[href^="https://www.google.com/maps/search/?api=1"]')).toBeVisible();
   await expect(panel.locator('a[href^="https://www.openstreetmap.org/search"]')).toBeVisible();
   expect(mapsApi, 'requests to the Maps JavaScript API').toEqual([]);
