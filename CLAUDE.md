@@ -14,7 +14,7 @@ Owner: Curiosity Corp (cmd-curiosity). Open merge requests here; the GitHub TaoL
   - `security-scans-config` (validate): `ci/test_security_scans.py` keeps the two scans able to fail.
   - `sms-brand-guard` (validate): MRs and default branch. Runs `python3 -I logic-apps/sms-guard/signalwire_sms.py check logic-apps/focuspass-registration.definition.json` and the unittest suite in `logic-apps/sms-guard/tests`.
   - `e2e:list` (MR touching `e2e/**` or the CI file): `npx playwright test --list`.
-  - `e2e:production`: only with `PRODUCTION_E2E=true`, on the three master schedules (08:10, 14:10, 20:10 UTC). Read-only smoke of https://ignitecuriosity.org.
+  - `e2e:production`: only with `PRODUCTION_E2E=true`: 20 minutes after each push to `gh-pages` (its `live-check` job starts it), or by hand. Read-only smoke of https://ignitecuriosity.org.
 - Run tests in CI, not locally. The production smoke never runs against a local server (`e2e/README.md`).
 - Ship: Draft MR, green pipeline, merge to `master`. A merge to `master` deploys nothing.
 
@@ -30,8 +30,7 @@ Owner: Curiosity Corp (cmd-curiosity). Open merge requests here; the GitHub TaoL
 - `logic-apps/sms-guard/` is vendored. Do not hand-edit. Regenerate with `signalwire_sms.py guard-file`. The rule lives in FocusApiary/infrastructure (`docs/sms-policy.md`); change it there, then re-copy.
 - `logic-apps/focuspass-registration.definition.json` is a snapshot. Its SMS send still names the Twilio connector; production sends via SignalWire from FocusApiary/infrastructure.
 - `e2e/production-e2e.mjs` is one of three copies (developerdojo, curiosity-corp, this repo). Change all three together.
-- `e2e/ensure-production-e2e-schedules.sh` creates or updates the pipeline schedules; safe to re-run.
-- The masked CI variable `CURIOSITY_OVERVIEW_NOTE_TOKEN` (Key Vault `omlab-secrets`, `curiosity-overview-note-token`) is used only to post smoke results. Never print it.
+- The hourly MASTER walk (hypervoid/admiral) reads `e2e:production` and posts the result on Curiosity-Corp/overview#9. Keep the job's name.
 - `azure-pipelines.yml` is an unused starter stub; GitLab does not run it.
 - The README's gh-pages install steps are historic.
 

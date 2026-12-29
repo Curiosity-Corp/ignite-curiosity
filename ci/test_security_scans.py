@@ -51,5 +51,15 @@ class SecurityScans(unittest.TestCase):
             self.assertNotIn("allow_failure", job)
 
 
+class LiveCheck(unittest.TestCase):
+    def test_a_publish_is_checked_after_the_mirror_and_a_hand_run_at_once(self):
+        job = block("e2e:production")
+        self.assertIn(
+            """    - if: '$PRODUCTION_E2E == "true" && $CI_PIPELINE_SOURCE == "pipeline"'\n"""
+            "      when: delayed\n      start_in: 20 minutes\n"
+            """    - if: '$PRODUCTION_E2E == "true"'\n""", job)
+        self.assertNotIn("allow_failure", job)
+
+
 if __name__ == "__main__":
     unittest.main()
