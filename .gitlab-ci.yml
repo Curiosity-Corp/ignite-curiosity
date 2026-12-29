@@ -109,17 +109,18 @@ check:page-standard:
     - node scripts/strengthen-pages.mjs --check
 
 # Customer view (hypervoid/admiral#123): a push here publishes the site, so it starts the read-only browser suite
-# on master (e2e:production), which waits for the mirror and the Pages build and then opens the live site. It does not
-# hold up this pipeline.
+# on master (e2e:production), which waits for the mirror and the Pages build and then opens the live site. This is an
+# API call with the job's own token because GitLab refuses a `trigger:` job to another branch of the same project
+# (invalid_bridge_trigger). The token goes in on stdin.
 live-check:
   stage: deploy
   needs: []
-  inherit:
-    variables: false
+  image: node:26.7.0-trixie
+  variables:
+    GIT_STRATEGY: none
   rules:
     - if: '$CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "gh-pages"'
-  variables:
-    PRODUCTION_E2E: "true"
-  trigger:
-    project: Curiosity-Corp/ignite-curiosity
-    branch: master
+  script:
+    - >-
+      printf '%s' "$CI_JOB_TOKEN" | curl -sS --fail-with-body -F 'token=<-' -F ref=master
+      -F 'variables[PRODUCTION_E2E]=true' "$CI_API_V4_URL/projects/$CI_PROJECT_ID/trigger/pipeline"

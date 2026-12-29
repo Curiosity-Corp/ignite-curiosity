@@ -65,8 +65,9 @@ class LiveCheck(unittest.TestCase):
     def test_each_publish_starts_the_suite_on_the_live_site(self):
         job = block("live-check")
         self.assertIn("""- if: '$CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "gh-pages"'""", job)
-        self.assertIn('PRODUCTION_E2E: "true"', job)
-        self.assertIn("project: Curiosity-Corp/ignite-curiosity\n    branch: master", job)
+        self.assertIn("-F ref=master\n      -F 'variables[PRODUCTION_E2E]=true'", job)
+        # GitLab refuses a trigger: job to another branch of the same project.
+        self.assertNotIn("\n  trigger:", job)
 
 
 if __name__ == "__main__":
