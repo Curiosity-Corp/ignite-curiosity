@@ -107,3 +107,19 @@ check:page-standard:
   image: node:26.7.0-trixie
   script:
     - node scripts/strengthen-pages.mjs --check
+
+# Customer view (hypervoid/admiral#123): a push here publishes the site, so it starts the read-only browser suite
+# on master (e2e:production), which waits for the mirror and the Pages build and then opens the live site. It does not
+# hold up this pipeline.
+live-check:
+  stage: deploy
+  needs: []
+  inherit:
+    variables: false
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "gh-pages"'
+  variables:
+    PRODUCTION_E2E: "true"
+  trigger:
+    project: Curiosity-Corp/ignite-curiosity
+    branch: master
