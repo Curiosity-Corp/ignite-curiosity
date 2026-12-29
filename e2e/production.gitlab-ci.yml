@@ -1,0 +1,23 @@
+# The read-only browser suite (e2e/production.spec.ts) against https://ignitecuriosity.org at desktop and mobile width
+# (hypervoid/admiral#123). gh-pages includes this file and runs it after each publish; master runs it by hand.
+# production-e2e.mjs checks that the pod reaches the public site (not the Ziti ingress) and runs the suite;
+# screenshots and the report are artifacts. Read-only: no form is submitted.
+.e2e-production:
+  image: mcr.microsoft.com/playwright:v1.66.1-noble
+  interruptible: false
+  variables:
+    E2E_BASE_URL: https://ignitecuriosity.org
+    PRODUCTION_E2E_SITE: ignitecuriosity.org
+    PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: "1"
+    npm_config_cache: "$CI_PROJECT_DIR/.npm"
+  script:
+    - cd e2e
+    - npm ci --prefer-offline --no-audit --fund=false
+    - node production-e2e.mjs -- npx playwright test --reporter=list,json,html
+  artifacts:
+    when: always
+    paths:
+      - e2e/production-e2e
+      - e2e/playwright-report
+      - e2e/test-results
+    expire_in: 30 days
