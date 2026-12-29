@@ -61,5 +61,13 @@ class SecretScan(unittest.TestCase):
         self.assertIn("app\\.powerbi\\.com/view", text)
 
 
+class LiveCheck(unittest.TestCase):
+    def test_each_publish_starts_the_suite_on_the_live_site(self):
+        job = block("live-check")
+        self.assertIn("""- if: '$CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "gh-pages"'""", job)
+        self.assertIn('PRODUCTION_E2E: "true"', job)
+        self.assertIn("project: Curiosity-Corp/ignite-curiosity\n    branch: master", job)
+
+
 if __name__ == "__main__":
     unittest.main()
